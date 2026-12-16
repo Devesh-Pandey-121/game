@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIGNAL TAG — Arena Chase &amp; Ice/Water</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="brand-dot"></span>SIGNAL TAG</div>
+      <div class="hud-mid">
+        <div class="pill" id="modePill">SOLO TAG</div>
+        <div class="pill" id="rolePill">ROLE <strong>RUNNER</strong></div>
+        <div class="pill">TIME <strong id="clockLabel">45.0s</strong></div>
+        <div class="pill" id="subPill">CORES <strong>0/5</strong></div>
+      </div>
+      <div class="actions">
+        <button id="muteBtn" title="Toggle Synth Audio">SFX ON</button>
+        <button id="restartBtn">New Round</button>
+        <button id="menuBtn">Menu</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div class="arena-card">
+        <div class="roster-bar">
+          <div class="roster-chips" id="rosterChips"></div>
+          <div class="note" id="activeBuffLabel">WASD / Arrows to move</div>
+        </div>
+        <canvas id="arenaCanvas" width="950" height="570"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--boost)"></i>Overdrive (1.75x speed, 4s)</span>
+        <span><i class="swatch" style="background:var(--phase)"></i>Phase Cloak (walk through walls, 3.5s)</span>
+        <span><i class="swatch" style="background:var(--nova)"></i>Pulse Nova (stun/thaw or slow)</span>
+        <span><i class="swatch" style="background:var(--decoy)"></i>Decoy Split (2 phantom runners, 4s)</span>
+      </div>
+
+      <div class="dpad" id="dpad">
+        <div></div>
+        <button data-dir="0,-1">▲</button>
+        <div></div>
+        <button data-dir="-1,0">◄</button>
+        <button data-dir="0,1">▼</button>
+        <button data-dir="1,0">►</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-badge hidden" id="countdownBadge">3</div>
+
+  <!-- HOME MODAL -->
+  <div class="overlay" id="homeModal">
+    <div class="modal">
+      <h1>SIGNAL TAG</h1>
+      <p>Shared-arena chase with wrap-around tunnels and timed power-up pods.</p>
+
+      <div class="mode-cards">
+        <div class="mcard selected" id="soloTagCard">
+          <strong>Solo: 1v1 Tag</strong>
+          <span>Alternate Runner &amp; Hunter against SPARK (DFS), PULSE (BFS), and VECTOR (A*).</span>
+        </div>
+        <div class="mcard" id="soloIceCard">
+          <strong>Solo: Ice &amp; Water</strong>
+          <span>Practice classic freeze-and-thaw tag with 3 AI bots in the arena.</span>
+        </div>
+      </div>
+
+      <div class="row" id="soloRoleRow">
+        <button class="active-tab" id="pickRunnerBtn">Start as Runner</button>
+        <button id="pickHunterBtn">Start as Hunter</button>
+      </div>
+
+      <button class="primary" id="startSoloBtn">Play Solo</button>
+      <button id="openMultiBtn">Online Multiplayer (2–6 Players)</button>
+    </div>
+  </div>
+
+  <!-- MULTIPLAYER MODAL -->
+  <div class="overlay hidden" id="multiModal">
+    <div class="modal">
+      <h2>Online Room Lobby</h2>
+      <p>Create a 4-letter room for <strong>1v1 Tag</strong> or <strong>Classic Ice &amp; Water</strong> (up to 6 players).</p>
+
+      <div class="mode-cards">
+        <div class="mcard selected" id="mpTagCard">
+          <strong>1v1 Tag Duel</strong>
+          <span>2 players. Hunter tags Runner before 45s or 5 Data Cores.</span>
+        </div>
+        <div class="mcard" id="mpIceCard">
+          <strong>Ice &amp; Water (2–6P)</strong>
+          <span>1 Ice freezes Water into cubes; free Water touches cubes to thaw!</span>
+        </div>
+      </div>
+
+      <input id="nicknameInput" type="text" maxlength="12" placeholder="Your Nickname (e.g. NOVA)" />
+      <input id="relayUrlInput" type="text" placeholder="ws://localhost:8765" />
+      <div class="row">
+        <button class="primary" id="createRoomBtn">Create Room</button>
+        <button id="joinRoomBtn">Join Code</button>
+      </div>
+      <input id="roomCodeInput" type="text" maxlength="4" placeholder="Enter 4-letter code (e.g. K7P4)" style="text-transform:uppercase;text-align:center;letter-spacing:0.18em;" />
+
+      <div class="room-code hidden" id="activeRoomCode">----</div>
+      <div class="lobby-list" id="lobbyList"></div>
+      <button class="primary hidden" id="hostStartBtn">Start Match</button>
+      <div class="note" id="roomNote">Run relay.py locally or enter your wss:// relay URL.</div>
+      <button id="closeMultiBtn">Back</button>
+    </div>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div class="overlay hidden" id="resultModal">
+    <div class="modal">
+      <h2 id="resultTitle">ROUND COMPLETE</h2>
+      <p id="resultSub">Roles swap next round.</p>
+      <div class="scoreboard" id="scoreboard"></div>
+      <div class="row">
+        <button class="primary" id="nextRoundBtn">Next Round</button>
+        <button id="resultMenuBtn">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
